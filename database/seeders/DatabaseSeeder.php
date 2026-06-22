@@ -14,7 +14,14 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        /*
+        |--------------------------------------------------------------------------
+        | Roles
+        |--------------------------------------------------------------------------
+        */
+
         $roles = collect([
+            ['name' => 'Super Admin', 'slug' => 'super_admin'],
             ['name' => 'Admin', 'slug' => 'admin'],
             ['name' => 'Fee Manager', 'slug' => 'fee_manager'],
             ['name' => 'Teacher', 'slug' => 'teacher'],
@@ -26,6 +33,12 @@ class DatabaseSeeder extends Seeder
                 $role
             ),
         ]);
+
+        /*
+        |--------------------------------------------------------------------------
+        | School
+        |--------------------------------------------------------------------------
+        */
 
         $school = School::updateOrCreate(
             ['slug' => 'rakhshinda-public-secondary-school'],
@@ -40,10 +53,22 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
+        /*
+        |--------------------------------------------------------------------------
+        | Settings
+        |--------------------------------------------------------------------------
+        */
+
         Setting::updateOrCreate(
             ['school_id' => $school->id, 'key' => 'report_footer'],
             ['value' => 'This is a computer generated report.']
         );
+
+        /*
+        |--------------------------------------------------------------------------
+        | Main Branch
+        |--------------------------------------------------------------------------
+        */
 
         $mainBranch = SchoolBranch::updateOrCreate(
             ['school_id' => $school->id, 'code' => 'MAIN'],
@@ -59,17 +84,63 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        User::updateOrCreate(
-            ['email' => env('ADMIN_EMAIL', 'admin@example.com')],
+        /*
+        |--------------------------------------------------------------------------
+        | Demo Login Users
+        |--------------------------------------------------------------------------
+        */
+
+        $users = [
             [
-                'name' => env('ADMIN_NAME', 'Admin'),
-                'username' => env('ADMIN_USERNAME', 'admin'),
-                'school_id' => $school->id,
-                'school_branch_id' => $mainBranch->id,
-                'role_id' => $roles['admin']->id,
-                'password' => Hash::make(env('ADMIN_PASSWORD', 'password')),
-                'status' => 'active',
-            ]
-        );
+                'name' => 'Super Admin',
+                'username' => 'superadmin',
+                'email' => 'superadmin@example.com',
+                'role' => 'super_admin',
+                'password' => 'password',
+            ],
+            [
+                'name' => 'School Admin',
+                'username' => 'admin',
+                'email' => 'admin@example.com',
+                'role' => 'admin',
+                'password' => 'password',
+            ],
+            [
+                'name' => 'Teacher',
+                'username' => 'teacher',
+                'email' => 'teacher@example.com',
+                'role' => 'teacher',
+                'password' => 'password',
+            ],
+            [
+                'name' => 'Student',
+                'username' => 'student',
+                'email' => 'student@example.com',
+                'role' => 'student',
+                'password' => 'password',
+            ],
+            [
+                'name' => 'Parent',
+                'username' => 'parent',
+                'email' => 'parent@example.com',
+                'role' => 'parent',
+                'password' => 'password',
+            ],
+        ];
+
+        foreach ($users as $user) {
+            User::updateOrCreate(
+                ['email' => $user['email']],
+                [
+                    'name' => $user['name'],
+                    'username' => $user['username'],
+                    'school_id' => $school->id,
+                    'school_branch_id' => $mainBranch->id,
+                    'role_id' => $roles[$user['role']]->id,
+                    'password' => Hash::make($user['password']),
+                    'status' => 'active',
+                ]
+            );
+        }
     }
 }
